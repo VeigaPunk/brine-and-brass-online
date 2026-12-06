@@ -49,6 +49,7 @@ button.ghost { color: #f1cf7a; background: linear-gradient(#2a1c10, #1a1109); bo
 table { border-collapse: collapse; font-size: 14px; }
 td { padding: 5px 6px; color: #d8ccb0; vertical-align: top; }
 td:first-child { white-space: nowrap; }
+td[colspan] { white-space: normal; }
 kbd { display: inline-block; min-width: 14px; padding: 1px 5px; border: 1px solid #b8862b; border-bottom-width: 3px; border-radius: 4px; background: #241709; color: #f1cf7a; font: 700 12px "Arial Narrow", Arial, sans-serif; text-align: center; }
 ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.4; color: #d8ccb0; }
 li { margin-bottom: 4px; } b { color: #ffb534; }
@@ -104,7 +105,9 @@ body.still *, body.still *::after { animation: none !important; transition: none
 /* ---------- touch ----------
    body.touch: the last input was a finger (or the device has only a coarse pointer); body.playing: a game is on.
    #touch covers the window during play and turns fingers into flipper and plunger presses (client.js).
-   #touchbar sits over the panel's nameplate in stage units: pause and the three nudges. */
+   #touchbar sits over the panel's nameplate in stage units: pause and the three nudges.
+   #mute moves to the left corner: on a 16:9 screen the stage fills the window and the right corner is the bar's.
+   #rotate fills the bar above the stage when the screen is held upright (body.upright; client.js sets its height). */
 body:not(.touch) .only-touch, body.touch .only-keys { display: none !important; }
 body { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #touch { position: fixed; inset: 0; display: none; touch-action: none; }
@@ -116,7 +119,10 @@ body.touch.playing #touchbar { display: flex; }
 #touchbar button { height: 48px; min-width: 66px; padding: 0 10px; font-size: 22px; line-height: 1; letter-spacing: 0; touch-action: none; }
 #touchbar #t-pause { min-width: 112px; font-size: 17px; letter-spacing: 1px; margin-right: auto; }
 .tb-label { color: #c9a35a; font: 700 13px "Arial Narrow", Arial, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
-body.touch #mute { min-width: 44px; min-height: 44px; }
+body.touch #mute { right: auto; left: max(10px, env(safe-area-inset-left, 0px)); min-width: 44px; min-height: 44px; }
+#rotate { position: absolute; left: 0; top: 0; width: 100%; box-sizing: border-box; margin: 0; padding: 0 24px 14px; display: none; align-items: flex-end; justify-content: center;
+  text-align: center; text-wrap: balance; color: #3fe0b0; font: 700 12px/1.6 "Arial Narrow", Arial, sans-serif; letter-spacing: 2px; text-transform: uppercase; pointer-events: none; }
+body.touch.upright #rotate { display: flex; }
 
 /* the site's Android download page; hidden in the app and in the OpenGame workspace (client.js) */
 .app-link { position: absolute; left: 14px; bottom: 10px; padding: 6px 8px; color: #8f8064; font: 700 12px "Arial Narrow", Arial, sans-serif;

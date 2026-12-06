@@ -39,7 +39,7 @@ const ui = {
   resultKicker: $('result-kicker'), resultRank: $('result-rank'), resultScore: $('result-score'), resultNote: $('result-note'), resultTop: $('result-top'),
   mute: $('mute'), tune: $('tune'), tuneRows: $('tune-rows'), tuneCopy: $('tune-copy'), tuneReset: $('tune-reset'), tuneStatus: $('tune-status'),
   motion: $('motion'), titleBadges: $('title-badges'), resultBadges: $('result-badges'),
-  touch: $('touch'), touchPause: $('t-pause'), appLink: $('app-link'),
+  touch: $('touch'), touchPause: $('t-pause'), appLink: $('app-link'), rotate: $('rotate'),
 };
 
 // ---------- core objects ----------
@@ -103,10 +103,10 @@ function coachParts() {
   const pad = lastInput === 'pad';
   switch (coach.step) {
     case 0: return lastInput === 'touch'
-      ? { parts: [['txt', 'Hold the '], ['key', 'RIGHT SIDE'], ['txt', ' to pull the plunger, let go to launch']], sub: 'Longer hold, harder shot. Touch anywhere on the right half of the screen.' }
+      ? { parts: [['txt', 'Hold the '], ['key', 'RIGHT SIDE'], ['txt', ' to pull the plunger, let go to launch']], sub: 'Longer hold, harder shot. A finger on the plunger works too.' }
       : { parts: pad ? [['txt', 'Hold '], ['key', 'A'], ['txt', ' to pull the plunger, let go to launch']] : [['txt', 'Hold '], ['key', 'SPACE'], ['txt', ' to pull the plunger, let go to launch']], sub: 'Longer hold, harder shot. The plunger lane is on the right.' };
     case 1: return lastInput === 'touch'
-      ? { parts: [['key', 'LEFT SIDE'], ['txt', ' left flipper    '], ['key', 'RIGHT SIDE'], ['txt', ' right flipper']], sub: 'Touch either half of the screen; hold both at once. Time the flip as the ball arrives.' }
+      ? { parts: [['key', 'LEFT SIDE'], ['txt', ' left flipper    '], ['key', 'RIGHT SIDE'], ['txt', ' right flipper']], sub: 'A thumb on each side. Time the flip as the ball reaches the flipper.' }
       : { parts: pad ? [['key', 'LB'], ['txt', ' left flipper    '], ['key', 'RB'], ['txt', ' right flipper']] : [['key', 'Z'], ['txt', ' or '], ['key', '\u2190'], ['txt', ' left flipper    '], ['key', '/'], ['txt', ' or '], ['key', '\u2192'], ['txt', ' right flipper']], sub: 'Try both. Time the flip as the ball reaches the flipper.' };
     case 2: return { parts: [['txt', 'Every flip moves the blinking top lane']], sub: 'Roll the ball through the blinking lane to start the salvage dive it names.' };
     default: return { parts: [['txt', 'Dive on! Hit the ringed targets']], sub: 'Finish the goal before the dive timer runs out to be promoted.' };
@@ -228,14 +228,17 @@ function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   stageK = Math.min(innerWidth / STAGE.w, innerHeight / STAGE.h);
   const cssW = STAGE.w * stageK, cssH = STAGE.h * stageK;
-  const left = Math.round((innerWidth - cssW) / 2), top = Math.round((innerHeight - cssH) / 2);
+  const left = stageLeft = Math.round((innerWidth - cssW) / 2), top = stageTop = Math.round((innerHeight - cssH) / 2);
   Object.assign(canvas.style, { width: cssW + 'px', height: cssH + 'px', left: left + 'px', top: top + 'px' });
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
   ui.overlay.style.transform = `translate(${left}px, ${top}px) scale(${stageK})`;
+  // A screen held upright leaves the stage a strip; the bar above it then carries the "turn the screen" line (touch only, style.css).
+  ui.rotate.style.height = top + 'px';
+  document.body.classList.toggle('upright', innerHeight > innerWidth && top >= 110);
   const ps = Math.max(1, Math.min(4, Math.ceil(stageK * dpr * 2) / 2));
   if (ps !== pixelScale || !baked) { pixelScale = ps; if (mode !== 'loading') { renderer.bake(pixelScale); baked = true; } }
 }
-let baked = false;
+let baked = false, stageLeft = 0, stageTop = 0;
 addEventListener('resize', resize);
 
 // ---------- input: held keys + per-frame tap latches so a tap is never lost ----------
@@ -301,11 +304,23 @@ ui.paused.addEventListener('click', () => setPaused(false));
 ui.mute.addEventListener('click', () => { audio.unlock(); setMuted(!audio.muted); ui.mute.blur(); });
 ui.motion.addEventListener('click', () => { audio.unlock(); audio.play('uiMove'); setMotion(!motionReduced, true); });
 
-// ---------- touch: screen halves for flippers and plunger, buttons for nudge and pause ----------
+// ---------- touch: a side of the screen for each flipper and for the plunger, buttons for nudge and pause ----------
 // Every finger takes one role when it lands and keeps it until it lifts, so both flippers can be
-// held at once. Left half of the screen: left flipper. Right half: right flipper (and the upper
-// one, as on the keyboard), except that a finger landing there while the ball waits on the
-// plunger pulls the plunger instead; lifting it launches. Mouse clicks are not flipper presses.
+// held at once. Left side: left flipper. Right side: right flipper (and the upper one, as on the
+// keyboard), except that a finger landing on the plunger or right of it while the ball waits there
+// pulls the plunger instead; lifting it launches. Mouse clicks are not flipper presses.
+// The sides meet on the playfield's own centre line, between the lower flippers, so a finger on a
+// flipper works that flipper and the whole score panel is "right". In the bars above and below an
+// upright stage, where thumbs rest, they meet in the middle of the screen.
+const flipperX = id => TABLE.flippers.find(f => f.id === id).pivot[0];
+const SIDE_LINE = TABLE_X + (flipperX('L') + flipperX('R')) / 2;                 // stage x
+const PLUNGER_LINE = TABLE_X + (flipperX('R') + TABLE.plunger.x) / 2;            // stage x
+function touchRole(x, y) {
+  const level = y >= stageTop && y <= stageTop + STAGE.h * stageK;
+  const line = at => (level ? stageLeft + at * stageK : innerWidth / 2);
+  if (x < line(SIDE_LINE)) return 'left';
+  return world.ball.mode === 'plunger' && x >= line(PLUNGER_LINE) ? 'plunger' : 'right';
+}
 const fingers = new Map();       // pointerId -> 'left' | 'right' | 'plunger'
 const fingerHeld = role => { for (const r of fingers.values()) if (r === role) return true; return false; };
 ui.touch.addEventListener('pointerdown', e => {
@@ -314,7 +329,7 @@ ui.touch.addEventListener('pointerdown', e => {
   setInputMode('touch');
   audio.unlock();
   if (mode !== 'play' || paused) return;
-  const role = e.clientX < innerWidth / 2 ? 'left' : world.ball.mode === 'plunger' ? 'plunger' : 'right';
+  const role = touchRole(e.clientX, e.clientY);
   const first = !fingerHeld(role);
   fingers.set(e.pointerId, role);
   try { ui.touch.setPointerCapture(e.pointerId); } catch {}
@@ -441,7 +456,16 @@ function drainOut() {
       case 'resetDrops': resetDrops(world, o.bank); break;
       case 'flippers': setFlippersEnabled(world, o.enabled); break;
       case 'score':
-        if (o.points >= 500 && o.x != null) fx.popups.push({ text: '+' + fmt(o.points), x: o.x, y: o.y - 10, life: 1, color: o.points >= 10000 ? '#3fe0b0' : '#ffe08a' });
+        if (o.points >= 500 && o.x != null) {
+          // One hit can score several times (a target that finishes its bank and the dive): stack this step's
+          // numbers upward instead of overprinting them.
+          let y = o.y - 10;
+          for (let moved = true; moved;) {
+            moved = false;
+            for (const p of fx.popups) if (p.life === 1 && Math.abs(p.x - o.x) < 30 && Math.abs(p.y - y) < 13) { y = p.y - 14; moved = true; }
+          }
+          fx.popups.push({ text: '+' + fmt(o.points), x: o.x, y, life: 1, color: o.points >= 10000 ? '#3fe0b0' : '#ffe08a' });
+        }
         if (fx.popups.length > 14) fx.popups.shift();
         break;
       case 'message': say(o.text, o.sec ?? 2); break;

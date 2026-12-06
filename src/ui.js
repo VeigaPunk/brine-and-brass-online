@@ -136,13 +136,13 @@ const HINTS_PAD = [
   ['X   B   Y', 'Nudge left / right / up'],
   ['START', 'Pause'],
 ];
-// Touch: the halves of the screen and the button bar over the nameplate (client.js, index.html).
+// Touch: the sides of the screen, the button bar over the nameplate and the ♪ button (client.js, index.html).
 const HINTS_TOUCH = [
   ['LEFT SIDE', 'Left flipper'],
   ['RIGHT SIDE', 'Right + upper flipper'],
   ['RIGHT SIDE (hold)', 'Plunger, while the ball waits'],
   ['\u25C0  \u25B2  \u25B6  (top bar)', 'Nudge left / up / right'],
-  ['PAUSE   \u266A', 'Pause  Mute'],
+  ['\u266A  (corner)', 'Mute'],
 ];
 
 // s = { game, message, time, best, pixelScale, ranks, rankMult, flashRank, padHints, touchHints }

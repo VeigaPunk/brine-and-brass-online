@@ -1,8 +1,9 @@
-# Android app 1.0.0: release audit
+# Android app: release audit
 
-Only what actually ran is recorded here (2026-12-06). The device is the emulator AVD `medium_phone`
-(Android 16, 1080×2400 shown in landscape as 2400×1080, Google APIs), driven by `adb`. The browser checks ran
-in headless Chromium (Playwright) against a static server that serves the game at `/brine-and-brass-online/`.
+Only what actually ran is recorded here (2026-12-06): first 1.0.0, then 1.0.1 at the end. The device is the
+emulator AVD `medium_phone` (Android 16, 1080×2400 shown in landscape as 2400×1080, Google APIs), driven by
+`adb`. The browser checks ran in headless Chromium (Playwright) against a static server that serves the game at
+`/brine-and-brass-online/`.
 
 ## Touch controls (the one change to the game in this pass)
 
@@ -57,3 +58,44 @@ Chromium with Chrome DevTools touch events: both flippers up with two fingers, t
   (only the stream state was observed), Android 8 to 15 (the emulator runs 16), Android 12L and older's Back path.
 - Nudge by touch on the device: the tap landed while the ball was waiting on the plunger, where nudges do nothing.
   The nudge buttons raised the hull-stress gauge in the headless touch run.
+
+## 1.0.1
+
+Version 1.0.1 (version code 2), same key. What changed for a player is in `android/release-notes/1.0.1.md`; the
+checks behind it are in `verification.md`.
+
+### Build
+
+- `tools/build-apk.sh` twice from the same tree: `brine-and-brass-1.0.1.apk`, 136437 bytes, the same SHA-256 both
+  times (`d4aed258edd51add02e74fa0cfc7986f675ecfe5f833517d1be01201631c382b`), certificate SHA-256
+  `0c611fdcbbac323c6a6ab6410f46b3c82209ad4b0a7d3aa7820840d2352bf53f` (the pinned one).
+- `apksigner verify --min-sdk-version 26`: verifies (v2 and v3 schemes, one signer).
+- `aapt2 dump badging`: package `io.github.veigapunk.brineandbrass`, `versionCode='2' versionName='1.0.1'`,
+  `targetSdkVersion:'36'`, compile SDK 36, landscape. `aapt2 dump permissions`: none.
+- `assets/` equals `git ls-files index.html client.js style.css src` (12 files, by list and byte for byte).
+
+### Device
+
+1.0.0 from the public release was installed first, its data cleared, and a first session played by touch to the
+result card (best 5,500, Deckhand badge). 1.0.1 was then installed over it with `adb install -r`.
+
+| Item | What ran | Observed |
+| --- | --- | --- |
+| The fault, on 1.0.0 | 0.9 s `input swipe` hold on the ringed plunger knob; held press on the right flipper | the plunger stays put and the left flipper is up; the left flipper is up again |
+| Update keeps progress | `adb install -r` of 1.0.1 over 1.0.0, launch | `versionCode=2 versionName=1.0.1`; title reads "Best salvage: 5,500" with the Deckhand badge; the coach resumes at the step reached before |
+| A finger on the plunger | the same hold on the knob | the plunger is drawn pulled while held |
+| A finger on a flipper | held press on the right flipper, then on the left one | the right flipper is up; then the left one |
+| ♪ in the top left corner | tap, screenshot, tap | the button shows × (muted), then ♪ again; it is clear of the bar |
+| Bar | tap Nudge ▲, tap Pause, tap the table | hull-stress gauge up; Paused card; play resumes |
+| How to Play | tap How to Play, Back | the new touch rows fit the card; Back returns to the title |
+| Back, background, return | Back in play, Back again, relaunch; Home, relaunch | Paused; launcher in front with the process alive and the audio stream stopped; still paused on return |
+| Rotation | rotation lock with portrait asked for, then reverse landscape | the app stays in landscape (`ROTATION_90`); settings restored afterwards |
+| Whole session | launch on every serve by a held press on the right side | result card after the third ball; Back returns to the title; Back again leaves |
+| Install-and-launch smoke | install-and-launch smoke script | `RESULT: PASS`, 0 WebView console error lines |
+| Logcat | whole run | 0 `FATAL EXCEPTION`, 0 ANR, 0 WebView console errors |
+
+### Not checked
+
+- A real phone, and a real 16:9 screen: the emulator's is 20:9, so ♪ over Nudge ▶ was reproduced, and its fix
+  checked, in headless Chromium at 640×360 only.
+- Two fingers at once on the device (`adb input` has one pointer); that ran in headless Chromium.

@@ -1,9 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Brine and Brass</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head>
+<title>Brine and Brass</title>
+<meta name="description" content="Brine and Brass: a pinball table on a deep-sea salvage ship. Shoot the lit lanes to start salvage dives and climb from Deckhand to Harbour Master. Free in the browser, by keyboard, gamepad or touch.">
+<meta name="theme-color" content="#070504">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brine and Brass">
+<meta property="og:description" content="A pinball table on a deep-sea salvage ship. Shoot the lit lanes to start salvage dives and climb from Deckhand to Harbour Master.">
+<meta property="og:url" content="https://veigapunk.github.io/brine-and-brass-online/">
+<meta property="og:image" content="https://veigapunk.github.io/brine-and-brass-online/docs/table.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23b8862b'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%230f3b44'/%3E%3Ccircle cx='8' cy='8.5' r='3' fill='%23c9d3d6'/%3E%3Ccircle cx='7' cy='7.4' r='1' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css"></head>
 <body>
 <canvas id="game" aria-label="Brine and Brass pinball table"></canvas>
+<p id="rotate">Turn the screen sideways for a bigger table</p>
 <div id="touch" aria-hidden="true"></div>
 <div id="overlay">
   <div id="touchbar" role="group" aria-label="Touch controls">
@@ -38,10 +49,10 @@
             <tbody class="only-touch">
             <tr><td>Left side of the screen</td><td>Left flipper</td></tr>
             <tr><td>Right side of the screen</td><td>Right flipper and the upper flipper</td></tr>
-            <tr><td>Right side, hold</td><td>While the ball waits on the plunger: pull it, let go to launch</td></tr>
+            <tr><td>Right side, hold</td><td>Pull the plunger while the ball waits on it, let go to launch</td></tr>
             <tr><td><kbd>◀</kbd> <kbd>▲</kbd> <kbd>▶</kbd> top bar</td><td>Nudge left, up, right</td></tr>
-            <tr><td><kbd>❚❚</kbd> <kbd>♪</kbd></td><td>Pause, mute</td></tr>
-            <tr><td colspan="2">Hold one thumb on each side to keep both flippers up.</td></tr>
+            <tr><td><kbd>❚❚</kbd> top bar · <kbd>♪</kbd> corner</td><td>Pause, mute</td></tr>
+            <tr><td colspan="2">Rest a thumb on each side to hold both flippers up. A finger on a flipper or on the plunger works it too.</td></tr>
             </tbody>
             <tbody class="only-keys">
             <tr><td><kbd>Z</kbd> <kbd>←</kbd> <kbd>L-Shift</kbd></td><td>Left flipper</td></tr>

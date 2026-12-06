@@ -63,3 +63,27 @@ Touch input and touch prompts were added (screen halves for flippers and plunger
 | `node test/browser-smoke.mjs` at 960x540 and 390x844, game served at `/brine-and-brass-online/` | `SMOKE PASS 26/26` both |
 
 A touch-only headless run (Chrome DevTools touch events, 915x412, phone emulation) passed 22/22: touch prompts on the title, How to Play, message line and coach; Play by tap; the right half held pulls the plunger and its release launches; two fingers hold both flippers and lifting one keeps the other up; the nudge button raises the hull-stress gauge; Pause and tap-to-continue; Back pauses and then answers "leave"; a whole session by touch to the result screen; `runSelfTests()` 17/17; 0 console errors and 0 failed requests. The same run against the OpenGame workspace copy also passed, with the Android app link hidden there. The Android app is recorded in `android-release-report.md`.
+
+## Finishing pass and 1.0.1 (2026-12-06)
+A pass over the public repository, site, download page, release and app as a stranger meets them. Found on the 1.0.0 build and changed:
+
+- On a 16:9 touch screen (640x360) the ♪ button covered Nudge ▶: the point in the middle of that button belonged to ♪. On touch screens ♪ now sits in the top left corner.
+- The two touch sides met in the middle of the screen, which is the table's right wall, so the whole table was "left": a finger on the plunger knob the coach rings, or on the right flipper, raised the left flipper (seen in headless Chromium and on the emulator). The sides now meet on the playfield's centre line for a finger level with the stage, and a finger on the plunger or right of it pulls the plunger while the ball waits. In the bars above and below an upright stage the sides still meet mid-screen.
+- A touch screen held upright showed the stage as a strip with no word about turning it; the bar above the stage now says so.
+- Touch wording differed between How to Play, the coach, the panel hints, the README, the download page and the release notes; they now say the same thing. Scores from one hit overprinted each other; they stack.
+
+Physics, rules and timing did not change. Same commands, baseline before the first edit and after the last:
+
+| Command | After |
+|---|---|
+| `node test/physics-harness.mjs --launches 5000` | `VERDICT: PASS launches=5000 drains=4950 stuck=8 tunnels=0 flipperTunnels=0 energy=0 speed=0`; `diff` against the baseline shows only the two `ms` lines |
+| `node test/physics-harness.mjs --extremes` | PASS; `diff` shows only `ms` |
+| `node test/rules-test.mjs` | `RESULT 11/11`, byte-identical (`cmp`) |
+| `node test/shot-sweep.mjs` | byte-identical (`cmp`) |
+| `node test/browser-smoke.mjs` at 960x540, 390x844 and `--reduced`, game served at `/brine-and-brass-online/` | `SMOKE PASS 26/26` each |
+| `node test/touch-smoke.mjs` (new) at 915x412, 640x360 and 390x844 | `TOUCH PASS 29/29`, `29/29`, `31/31` |
+| `node test/touch-smoke.mjs` at 915x412 with the game served at `/api/games/<id>/play/` under the OpenGame workspace's own `Content-Security-Policy` (sandbox) | `TOUCH PASS 29/29`, Android app link hidden, 0 console errors, 0 failed requests |
+
+The touch smoke plays a fresh profile with fingers only (Chrome DevTools touch events on an emulated phone): touch wording on the title, How to Play (and that its card fits the stage), a finger on each flipper and on the plunger while the ball waits, a thumb on each side, two-finger holds, Nudge ▶ (the hull-stress gauge rises and the sound stays on), ♪, Pause, tap to continue, Back, a whole session to the result screen, Play Again and `runSelfTests()` (17/17). At 390x844 it also checks that the turn-the-screen line sits in the bar above the stage and clears ♪. Run against the 1.0.0 site, the same finger-on-the-plunger probe left the plunger unheld with the left flipper up, and the middle of Nudge ▶ at 640x360 hit ♪.
+
+Not verified by any check: touch on a real phone (reach, latency, how the top-left ♪ sits under a thumb), a real 16:9 device (the emulator's screen is 20:9; the 16:9 case ran in headless Chromium only).

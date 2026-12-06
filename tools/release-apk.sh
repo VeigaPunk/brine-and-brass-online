@@ -20,6 +20,9 @@
 #      download page) must exist there. This keeps the app and the site on the same game
 #      build. Publish the site first with tools/publish.sh.
 #
+# The release notes are written here. When android/release-notes/<versionName>.md exists (a
+# short Markdown list of what changed for a player), it goes in under "New in <versionName>".
+#
 # Temporary files go to a fresh directory from mktemp -d, so $TMPDIR decides where.
 #
 # The release is public, not a draft and not a prerelease, and names the single asset
@@ -150,36 +153,38 @@ if [ "$count" -gt 0 ]; then
 fi
 
 size=$(wc -c < "$apk")
+kb=$(( (size + 512) / 1024 ))
 sha=$(sha256sum "$apk" | cut -d' ' -f1)
 notes=$tmp/notes.md
-cat > "$notes" <<EOF
-# Brine and Brass $version
+news=$root/android/release-notes/$version.md
+{
+  cat <<EOF
+Brine and Brass is a pinball table on a deep-sea salvage ship: shoot the lit lanes to start salvage dives, finish them to climb from Deckhand to Harbour Master, and every rank multiplies every score. This is the Android app: the same game as [the website](https://veigapunk.github.io/brine-and-brass-online/), full-screen in landscape and played by touch.
 
-Brine and Brass is a pinball table on a deep-sea salvage ship: shoot the lit lanes to start
-salvage dives, finish them to climb from Deckhand to Harbour Master, and every rank multiplies
-every score. Single player, no account, no network.
+EOF
+  if [ -f "$news" ]; then
+    printf '## New in %s\n\n' "$version"
+    cat "$news"
+    printf '\n'
+  fi
+  cat <<EOF
+## Before you install
 
-The app is the same game as the website, full-screen in landscape and played by touch:
-https://veigapunk.github.io/brine-and-brass-online/
-
-Requires Android 8.0 or later.
+- **The file** is brine-and-brass.apk, $kb KB, for Android 8.0 or later.
+- **It asks for nothing:** no permissions, no account, no ads, no network. It works offline and keeps your best score and salvage log on the phone.
+- **It is not from the Play Store**, so your browser may warn about the file, and Android asks once whether your browser may install apps. Android may also offer a Play Protect scan, as it does for any app from outside the store.
 
 ## Install
 
-1. Download brine-and-brass.apk on the phone:
-   https://github.com/$repo/releases/latest/download/brine-and-brass.apk
-2. Open the downloaded file.
-3. When Android asks, allow your browser or file app to install unknown apps.
-4. Tap Install.
+1. On the phone, download [brine-and-brass.apk](https://github.com/$repo/releases/download/$tag/brine-and-brass.apk) (it is also under Assets below).
+2. Open the downloaded file. If Android says your browser is not allowed to install apps, open the settings it offers, turn on Allow from this source and go back.
+3. Tap Install, then open Brine and Brass from your apps.
 
-Updates install over an existing copy because they are signed with the same key; there is no
-need to uninstall the old version first, and your best score and salvage log stay.
+To update, install the new file over the old app: your best score and salvage log stay. The [download page](https://veigapunk.github.io/brine-and-brass-online/app/) always has the newest version and the same steps.
 
 ## Controls
 
-Left side of the screen: left flipper. Right side: right flipper, or the plunger while the ball
-waits in the plunger lane (hold to pull, let go to launch). Nudge and pause are on the bar at the
-top of the score panel.
+Left side of the screen: left flipper. Right side: right flipper and the upper flipper; while the ball waits on the plunger, hold the right side to pull it and let go to launch. A finger on a flipper or on the plunger works it too. Pause and the three Nudge buttons are on the bar at the top of the score panel, ♪ in the corner mutes, and Android's Back button pauses.
 
 ## Verify the download
 
@@ -187,8 +192,9 @@ top of the score panel.
 - File SHA-256: $sha
 - Signing certificate SHA-256: $expected_cert
 
-A file with this SHA-256 and this signing certificate is the build published here.
+A file with this SHA-256 and this signing certificate is the build published here. Every version is signed with the same key, and Android refuses an update signed with any other.
 EOF
+} > "$notes"
 
 if [ -n "$dry_run" ]; then
   echo "Release plan"
