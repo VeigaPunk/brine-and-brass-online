@@ -17,6 +17,11 @@ const text = /\.(html|htm|css|js|mjs|cjs|json|map|txt|md|svg|csv|yaml|yml|glsl|v
 const reserved = new Set(['game.json', 'trailer', 'assets-src', 'tools', 'opengame.json', 'android', 'app', 'README.md', 'docs']);
 const files = [];
 const skipped = [];
+// The share-preview tags in index.html name the public site by absolute URL; the workspace validator refuses
+// any external host, and the tags only matter to link previews of the public site, so its copy drops them.
+const workspaceCopy = (path, content) => path === 'index.html'
+  ? content.replace(/^[ \t]*<meta [^>]*content="https:\/\/[^"]*"[^>]*>\r?\n/gm, '')
+  : content;
 
 const walk = current => {
   for (const entry of readdirSync(current, { withFileTypes: true })) {
@@ -24,7 +29,7 @@ const walk = current => {
     const path = relative(root, full).split('\\').join('/');
     if (entry.name.startsWith('.') || reserved.has(path)) continue;
     if (entry.isDirectory()) walk(full);
-    else if (text.test(entry.name)) files.push({ path, content: readFileSync(full, 'utf8') });
+    else if (text.test(entry.name)) files.push({ path, content: workspaceCopy(path, readFileSync(full, 'utf8')) });
     else skipped.push(path);
   }
 };
