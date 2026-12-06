@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brine and Brass for Android</title>
+<meta name="description" content="Download Brine and Brass for Android: a pinball table on a deep-sea salvage ship, played by touch, full-screen in landscape.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23b8862b'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%230f3b44'/%3E%3Ccircle cx='8' cy='8.5' r='3' fill='%23c9d3d6'/%3E%3Ccircle cx='7' cy='7.4' r='1' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <p class="kicker">A deep-sea salvage pinball table</p>
+    <h1>Brine <span>&amp;</span> Brass</h1>
+    <p class="tagline">for Android</p>
+  </header>
+
+  <section id="get" class="plate">
+    <h2>The Android app</h2>
+    <p>Brine and Brass is a pinball table on the deck of a salvage ship. Shoot the lit lanes to start salvage dives, finish them to climb from Deckhand to Harbour Master, and every rank multiplies every score. The app is the same game as the website, full-screen in landscape and played by touch. It works offline and keeps your best score and salvage log on the phone.</p>
+    <p class="download-row"><a id="download" class="btn" href="https://github.com/VeigaPunk/brine-and-brass-online/releases/latest/download/brine-and-brass.apk">Download the APK</a></p>
+    <p class="small">Needs Android 8.0 or later. Free, from the game's public GitHub releases. No permissions asked.</p>
+  </section>
+
+  <section id="controls" class="plate">
+    <h2>Playing by touch</h2>
+    <ul class="controls">
+      <li><b>Left side</b> of the screen: left flipper.</li>
+      <li><b>Right side</b>: right flipper and the upper flipper. Hold one thumb on each side to keep both flippers up.</li>
+      <li>While the ball waits in the plunger lane, <b>hold the right side</b> to pull the plunger and let go to launch. A longer hold is a harder shot.</li>
+      <li>The bar at the top of the score panel has <b>Pause</b> and the three <b>Nudge</b> buttons. Nudge too hard and the table tilts.</li>
+      <li>Android's Back button pauses the game; press it again to leave with the game still paused.</li>
+    </ul>
+  </section>
+
+  <section id="install" class="plate">
+    <h2>Installing</h2>
+    <ol>
+      <li>Tap Download. Your browser may warn that the file can harm your device: the app is not from the Play Store, so Android treats it as unknown; keep it.</li>
+      <li>Open brine-and-brass.apk from the download notification or your Downloads.</li>
+      <li>If Android says your browser is not allowed to install apps, open the settings it offers, turn on Allow from this source, go back and tap Install.</li>
+      <li>Open Brine and Brass from your apps.</li>
+    </ol>
+    <p>To update, download the latest APK and install it over the old one; your best score and salvage log stay.</p>
+  </section>
+
+  <section id="check" class="plate">
+    <h2>Checking the download</h2>
+    <p>Every release is signed with the same key. Its signing certificate SHA-256 is:</p>
+    <code id="cert"><span>0c611fdcbbac323c6a6ab6410f46b3c8</span><span>2209ad4b0a7d3aa7820840d2352bf53f</span></code>
+    <p>With the Android SDK: <code class="cmd">apksigner verify --print-certs brine-and-brass.apk</code> and compare the line <code class="cmd">Signer #1 certificate SHA-256 digest</code>.</p>
+    <p>Android also refuses to install an update signed with any other key.</p>
+  </section>
+
+  <nav class="foot" aria-label="Brine and Brass links">
+    <a href="../">&lsaquo; Back to the game</a>
+    <a href="https://github.com/VeigaPunk/brine-and-brass-online/releases">All releases</a>
+  </nav>
+</main>
+</body>
+</html>

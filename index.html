@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Brine and Brass</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head>
+<body>
+<canvas id="game" aria-label="Brine and Brass pinball table"></canvas>
+<div id="touch" aria-hidden="true"></div>
+<div id="overlay">
+  <div id="touchbar" role="group" aria-label="Touch controls">
+    <button id="t-pause" class="ghost" aria-label="Pause">&#10074;&#10074; Pause</button>
+    <span class="tb-label">Nudge</span>
+    <button data-nudge="left" aria-label="Nudge left">&#9664;</button>
+    <button data-nudge="up" aria-label="Nudge up">&#9650;</button>
+    <button data-nudge="right" aria-label="Nudge right">&#9654;</button>
+  </div>
+  <section id="title" class="screen">
+    <div class="plate">
+      <p class="kicker">A deep-sea salvage pinball table</p>
+      <h1>Brine <span>&amp;</span> Brass</h1>
+      <div id="loader"><div id="loader-bar"></div><span id="loader-text">Painting the table…</span></div>
+      <div class="buttons">
+        <button id="start" disabled>Play</button>
+        <button id="howto-btn" class="ghost">How to Play</button>
+      </div>
+      <p id="title-best" class="best"></p>
+      <div id="title-badges" class="badges" role="img"></div>
+      <p class="foot"><span class="only-keys">Space / Enter or gamepad A to play · F2 opens the tuning panel · </span><span class="only-touch">Tap Play to start · </span><button id="motion" class="link" aria-pressed="false" title="Turns off screen shake, flashes and pulsing, and stills the water light">Reduced motion: Off</button></p>
+    </div>
+    <a id="app-link" class="app-link" href="app/" hidden>Android app</a>
+  </section>
+  <section id="howto" class="screen" hidden>
+    <div class="plate wide">
+      <h2>How to Play</h2>
+      <div class="cols">
+        <div>
+          <h3>Controls</h3>
+          <table>
+            <tbody class="only-touch">
+            <tr><td>Left side of the screen</td><td>Left flipper</td></tr>
+            <tr><td>Right side of the screen</td><td>Right flipper and the upper flipper</td></tr>
+            <tr><td>Right side, hold</td><td>While the ball waits on the plunger: pull it, let go to launch</td></tr>
+            <tr><td><kbd>◀</kbd> <kbd>▲</kbd> <kbd>▶</kbd> top bar</td><td>Nudge left, up, right</td></tr>
+            <tr><td><kbd>❚❚</kbd> <kbd>♪</kbd></td><td>Pause, mute</td></tr>
+            <tr><td colspan="2">Hold one thumb on each side to keep both flippers up.</td></tr>
+            </tbody>
+            <tbody class="only-keys">
+            <tr><td><kbd>Z</kbd> <kbd>←</kbd> <kbd>L-Shift</kbd></td><td>Left flipper</td></tr>
+            <tr><td><kbd>/</kbd> <kbd>→</kbd> <kbd>R-Shift</kbd></td><td>Right flipper and the upper flipper</td></tr>
+            <tr><td><kbd>Space</kbd> hold</td><td>Pull the plunger, release to launch</td></tr>
+            <tr><td><kbd>X</kbd> <kbd>.</kbd> <kbd>↑</kbd></td><td>Nudge left, right, up</td></tr>
+            <tr><td><kbd>P</kbd> <kbd>M</kbd> <kbd>F2</kbd></td><td>Pause, mute, tuning panel</td></tr>
+            <tr><td>Gamepad</td><td><kbd>LB</kbd> <kbd>RB</kbd> flippers · hold <kbd>A</kbd> plunger · <kbd>X</kbd> <kbd>B</kbd> <kbd>Y</kbd> nudge · <kbd>Start</kbd> pause</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Salvage rules</h3>
+          <ul>
+            <li>Each flipper press moves the <b>blinking top lane</b>. Roll through it to start the salvage dive it names.</li>
+            <li>Finish the dive's goal before its timer runs out to be <b>promoted</b>: Deckhand, Rigger, Diver, Bosun, Captain, Harbour Master.</li>
+            <li>Every rank <b>multiplies every score</b> on the table, up to ×10.</li>
+            <li>The Diving Bell holds the ball, then fires it back. Ramps return to the flippers.</li>
+            <li>Nudge to save a ball, but watch the hull-stress gauge: push too hard and the table <b>tilts</b>.</li>
+            <li>Three balls. A ball lost in its first few seconds is returned, once per ball.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="buttons"><button id="howto-back">Back</button></div>
+    </div>
+  </section>
+  <section id="result" class="screen" hidden>
+    <div class="plate">
+      <p class="kicker" id="result-kicker">Last ball drained</p>
+      <h2 id="result-rank">Deckhand</h2>
+      <div id="result-pips" aria-hidden="true"></div>
+      <p id="result-score" class="big"></p>
+      <p id="result-note" class="best"></p>
+      <ol id="result-top"></ol>
+      <div id="result-badges" class="badges" role="img"></div>
+      <div class="buttons">
+        <button id="again">Play Again</button>
+        <button id="to-title" class="ghost">Title</button>
+      </div>
+    </div>
+  </section>
+  <section id="paused" class="screen" hidden>
+    <div class="plate"><h2>Paused</h2><p class="best"><span class="only-keys">Press P or click to continue</span><span class="only-touch">Tap anywhere to continue</span></p></div>
+  </section>
+</div>
+<aside id="tune" hidden>
+  <header><b>Tuning</b><span>F2 to close · values saved in this browser</span></header>
+  <div id="tune-rows"></div>
+  <footer><button id="tune-copy">Copy values</button><button id="tune-reset" class="ghost">Reset all</button><span id="tune-status"></span></footer>
+</aside>
+<button id="mute" aria-label="Mute sound" title="Mute (M)">♪</button>
+<script type="module" src="./client.js"></script>
+</body></html>

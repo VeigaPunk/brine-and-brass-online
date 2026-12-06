@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Themed-icon layer: the porthole ring and the ball inside it. -->
+    <path android:fillType="evenOdd" android:fillColor="#FF000000" android:pathData="M26,54 A28,28 0 1 0 82,54 A28,28 0 1 0 26,54 Z M34,54 A20,20 0 1 0 74,54 A20,20 0 1 0 34,54 Z" />
+    <path android:fillColor="#FF000000" android:pathData="M44.5,56 A10.5,10.5 0 1 0 65.5,56 A10.5,10.5 0 1 0 44.5,56 Z" />
+</vector>

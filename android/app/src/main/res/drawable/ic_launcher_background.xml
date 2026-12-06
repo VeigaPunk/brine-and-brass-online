@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Deep sea teal falling to the abyss, with the playfield's faint painted sonar rings (design/style.md). -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="54" android:startY="0" android:endX="54" android:endY="108"
+                android:startColor="#FF0F3B44" android:endColor="#FF08212A" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M18,56 A36,36 0 1 0 90,56 A36,36 0 1 0 18,56 Z" android:strokeColor="#3D3FE0B0" android:strokeWidth="1" />
+    <path android:pathData="M10,56 A44,44 0 1 0 98,56 A44,44 0 1 0 10,56 Z" android:strokeColor="#2B3FE0B0" android:strokeWidth="1" />
+    <path android:pathData="M2,56 A52,52 0 1 0 106,56 A52,52 0 1 0 2,56 Z" android:strokeColor="#1C3FE0B0" android:strokeWidth="1" />
+    <path android:pathData="M-6,56 A60,60 0 1 0 114,56 A60,60 0 1 0 -6,56 Z" android:strokeColor="#123FE0B0" android:strokeWidth="1" />
+</vector>

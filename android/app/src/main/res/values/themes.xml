@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="abyss">#FF070504</color>
+    <color name="deep_teal">#FF08212A</color>
+    <color name="brass">#FFB8862B</color>
+
+    <!-- Dark from the first frame: the window shows the cabinet's near-black until the page paints. -->
+    <style name="Theme.BrineAndBrass" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/abyss</item>
+        <item name="android:colorBackground">@color/abyss</item>
+        <item name="android:colorPrimary">@color/deep_teal</item>
+        <item name="android:colorAccent">@color/brass</item>
+        <item name="android:statusBarColor">@color/abyss</item>
+        <item name="android:navigationBarColor">@color/abyss</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>
+    </style>
+</resources>
