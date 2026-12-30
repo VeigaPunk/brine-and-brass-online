@@ -98,4 +98,6 @@ export const LEVERS = [
   ['rules.tilt.tiltAt', 'Tilt threshold', 1.5, 8, 0.1],
   ['rules.ballSaveSec', 'Ball save (s)', 0, 20, 1],
   ['feel.shake', 'Screen shake', 0, 2, 0.05],
+  ['feel.musicVolume', 'Music volume', 0, 1, 0.05],
+  ['feel.sfxVolume', 'Sound effects volume', 0, 1, 0.05],
 ];

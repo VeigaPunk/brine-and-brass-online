@@ -347,7 +347,7 @@ export function tick(game, dt) {
     if (game.tilt.meter > 0) {
       const decay = Number(tiltCfg.decayPerSec);
       game.tilt.meter = Math.max(0, game.tilt.meter - (Number.isFinite(decay) && decay > 0 ? decay : 0) * step);
-      const warnAt = Number(tiltCfg.warnAt);
+      const warnAt = tiltWarnAt(tiltCfg);
       if (!Number.isFinite(warnAt) || game.tilt.meter < warnAt) game.tilt.warned = false;
     }
 
@@ -456,13 +456,21 @@ function finishGame(game, cfg) {
   game.out.push({ type: 'lightShow', kind: 'gameOver' });
 }
 
+// Keep the DANGER threshold below the point where one nudge can also cross tiltAt.
+export function tiltWarnAt(tiltCfg) {
+  const warnAt = Number(tiltCfg.warnAt);
+  const per = Number(tiltCfg.perNudge);
+  const tiltAt = Number(tiltCfg.tiltAt);
+  return Number.isFinite(tiltAt) && Number.isFinite(per) && per > 0 ? Math.min(warnAt, tiltAt - per) : warnAt;
+}
+
 function onNudge(game, cfg) {
   if (game.tilt.tilted) return;
   const tiltCfg = cfg.tilt || {};
   const per = Number(tiltCfg.perNudge);
   game.tilt.meter += Number.isFinite(per) && per > 0 ? per : 0;
 
-  const warnAt = Number(tiltCfg.warnAt);
+  const warnAt = tiltWarnAt(tiltCfg);
   const tiltAt = Number(tiltCfg.tiltAt);
 
   if (!game.tilt.warned && Number.isFinite(warnAt) && warnAt > 0 && game.tilt.meter >= warnAt) {

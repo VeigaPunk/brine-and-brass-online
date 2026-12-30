@@ -40,8 +40,11 @@ export function dotText(g, text, x, y, opts = {}) {
   const key = `${text}|${dot}|${gap}|${cols}|${on}|${off}|${px}`;
   let c = dotCache.get(key);
   const cw = (dot + gap) * 6, w = cols * cw, h = (dot + gap) * 7;
-  if (!c) {
-    if (dotCache.size > 400) dotCache.clear();
+  if (c) {
+    dotCache.delete(key);
+    dotCache.set(key, c);
+  } else {
+    while (dotCache.size >= 64) dotCache.delete(dotCache.keys().next().value);
     c = makeCanvas(Math.ceil(w * px), Math.ceil(h * px));
     const cg = c.getContext('2d');
     cg.scale(px, px);
@@ -136,13 +139,13 @@ const HINTS_PAD = [
   ['X   B   Y', 'Nudge left / right / up'],
   ['START', 'Pause'],
 ];
-// Touch: the sides of the screen, the button bar over the nameplate and the ♪ button (client.js, index.html).
+// Touch: the sides of the screen, the button bar over the nameplate and the speaker button (client.js, index.html).
 const HINTS_TOUCH = [
   ['LEFT SIDE', 'Left flipper'],
   ['RIGHT SIDE', 'Right + upper flipper'],
   ['RIGHT SIDE (hold)', 'Plunger, while the ball waits'],
   ['\u25C0  \u25B2  \u25B6  (top bar)', 'Nudge left / up / right'],
-  ['\u266A  (corner)', 'Mute'],
+  ['SPEAKER (corner)', 'Mute'],
 ];
 
 // s = { game, message, time, best, pixelScale, ranks, rankMult, flashRank, padHints, touchHints }
@@ -205,7 +208,7 @@ export function drawPanel(g, s) {
     g.fillStyle = '#e9e3d2'; g.font = '700 11px "Arial Narrow", Arial, sans-serif';
     g.fillText(`${d.progress} / ${d.target}`, x0 + 28, 341);
     const tl = Math.max(0, Math.ceil(d.timeLeft));
-    g.fillStyle = tl <= 10 && Math.sin(s.time * 12) > 0 ? '#ff4a3d' : '#ffb534';
+    g.fillStyle = tl <= 10 && (s.reducedMotion || Math.sin(s.time * 12) > 0) ? '#ff4a3d' : '#ffb534';
     g.font = '700 18px "Arial Narrow", Arial, sans-serif';
     g.textAlign = 'right';
     g.fillText(`${tl}s`, x0 + PANEL.w - 22, 344);
@@ -225,7 +228,7 @@ export function drawPanel(g, s) {
   const cols = 22;
   let shown = msg;
   if (msg.length > cols) { const k = Math.floor(s.time * 8) % (msg.length + 6); shown = (msg + '      ' + msg).slice(k, k + cols); }
-  const blink = s.messageBlink && Math.sin(s.time * 14) < -0.3;
+  const blink = s.messageBlink && !s.reducedMotion && Math.sin(s.time * 14) < -0.3;
   g.fillStyle = '#1a0f05'; g.fillRect(x0 + 16, 372, PANEL.w - 32, 34);
   dotText(g, blink ? '' : shown.padEnd(cols, ' '), x0 + PANEL.w / 2, 379, { dot: 2, gap: 1, cols, on: s.messageColor || amber, off: 'rgba(255,140,30,0.10)', scale: px, align: 'center' });
 
@@ -267,14 +270,14 @@ function bakeStrip(px) {
   return c;
 }
 
-// s = { tiltMeter 0..1+, warn, tilted, time, pixelScale, depth 0..1 (ball depth), saveLit }
+// s = { tiltMeter 0..1+, warn, tilted, time, pixelScale, depth 0..1 (ball depth), saveLit, reducedMotion }
 export function drawStrip(g, s) {
   const px = s.pixelScale || 1;
   if (!stripBake || stripBakeScale !== px) { stripBake = bakeStrip(px); stripBakeScale = px; }
   g.drawImage(stripBake, 0, 0, TABLE_X, 540);
   const frac = Math.max(0, Math.min(1, s.tiltMeter));
   const h = 290 * frac;
-  const col = s.tilted ? '#ff4a3d' : s.warn ? (Math.sin(s.time * 16) > 0 ? '#ff4a3d' : '#ffb534') : '#3fe0b0';
+  const col = s.tilted ? '#ff4a3d' : s.warn ? (s.reducedMotion || Math.sin(s.time * 16) > 0 ? '#ff4a3d' : '#ffb534') : '#3fe0b0';
   g.fillStyle = col; roundRect(g, 25, 415 - h, 20, Math.max(0, h), 8); g.fill();
   // tick marks
   g.fillStyle = 'rgba(255,255,255,.25)';
@@ -282,7 +285,7 @@ export function drawStrip(g, s) {
   // porthole: depth bubble
   const by = 74 - 20 * (s.depth || 0);
   g.fillStyle = 'rgba(200,255,255,.5)';
-  g.beginPath(); g.arc(35 + 4 * Math.sin(s.time * 2), by, 2.5, 0, 7); g.fill();
+  g.beginPath(); g.arc(35 + (s.reducedMotion ? 0 : 4 * Math.sin(s.time * 2)), by, 2.5, 0, 7); g.fill();
 }
 
 // Floating score text in table coordinates.

@@ -2,7 +2,7 @@
 import { CONFIG, applyOverrides, LEVERS } from './src/config.js';
 import { TABLE } from './src/table.js';
 import { createWorld, stepWorld, serveBall, resetDrops, setFlippersEnabled } from './src/physics.js';
-import { createGame, startGame, handleEvent, handleInput, tick, DIVES } from './src/rules.js';
+import { createGame, startGame, handleEvent, handleInput, tick, DIVES, tiltWarnAt } from './src/rules.js';
 import { createRenderer } from './src/render.js';
 import { createAudio } from './src/audio.js';
 import { runLaunchBatch, batchOk } from './src/physics-check.js';
@@ -40,6 +40,7 @@ const ui = {
   mute: $('mute'), tune: $('tune'), tuneRows: $('tune-rows'), tuneCopy: $('tune-copy'), tuneReset: $('tune-reset'), tuneStatus: $('tune-status'),
   motion: $('motion'), titleBadges: $('title-badges'), resultBadges: $('result-badges'),
   touch: $('touch'), touchPause: $('t-pause'), appLink: $('app-link'), rotate: $('rotate'),
+  liveStatus: $('live-status'),
 };
 
 // ---------- core objects ----------
@@ -61,6 +62,7 @@ let bonusGen = 0;               // bumps on restart/title so stale bonus-tick ti
 const banner = (title, sub, dur = 1.8, color = '#ffb534') => { fx.banner = { title, sub, t: 0, dur, color, still: motionReduced }; };
 let message = { text: '', until: 0, color: null, blink: false };
 let pixelScale = 1, stageK = 1;
+let needsDraw = true;          // paused and menus redraw only when something changes the canvas
 
 // ---------- motion comfort: follows the OS reduced-motion setting until the player picks ----------
 // Reduced motion turns off screen shake, the impact flash ring and the pulsing/wobbling effects,
@@ -74,6 +76,7 @@ function setMotion(reduced, persist) {
   if (ui.motion) { ui.motion.textContent = `Reduced motion: ${reduced ? 'On' : 'Off'}`; ui.motion.setAttribute('aria-pressed', String(reduced)); }
   if (persist) store.set('motion', reduced ? 'reduced' : 'full');
   if (reduced) fx.shake = 0;
+  needsDraw = true;
 }
 
 // ---------- first voyage coach: four steps taught by doing, saved as arcade.brine-and-brass.coach ----------
@@ -87,6 +90,7 @@ function setInputMode(m) {
   if (lastInput === m) return;
   lastInput = m;
   document.body.classList.toggle('touch', m === 'touch');
+  needsDraw = true;
 }
 function coachAdvance(from) {
   if (coach.step !== from) return;
@@ -232,11 +236,17 @@ function resize() {
   Object.assign(canvas.style, { width: cssW + 'px', height: cssH + 'px', left: left + 'px', top: top + 'px' });
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
   ui.overlay.style.transform = `translate(${left}px, ${top}px) scale(${stageK})`;
+  // Lying down, the touch bar's buttons keep 48 CSS px as far as the panel has room for them (down to a stage 286 px high);
+  // upright, the stage is so small that they would cover the score, so they scale with it.
+  const barK = innerHeight > innerWidth ? 1 : Math.max(.53, Math.min(1, stageK));
+  document.documentElement.style.setProperty('--stage-k', barK);
+  document.documentElement.style.setProperty('--nudge-min-w', Math.max(66, 48 / barK) + 'px');
   // A screen held upright leaves the stage a strip; the bar above it then carries the "turn the screen" line (touch only, style.css).
   ui.rotate.style.height = top + 'px';
   document.body.classList.toggle('upright', innerHeight > innerWidth && top >= 110);
   const ps = Math.max(1, Math.min(4, Math.ceil(stageK * dpr * 2) / 2));
   if (ps !== pixelScale || !baked) { pixelScale = ps; if (mode !== 'loading') { renderer.bake(pixelScale); baked = true; } }
+  needsDraw = true;
 }
 let baked = false, stageLeft = 0, stageTop = 0;
 addEventListener('resize', resize);
@@ -257,10 +267,13 @@ let plungerReleaseAt = -1;       // frame countdown for scripted launches
 const isDown = name => BIND[name].some(c => held.has(c));
 
 addEventListener('keydown', e => {
+  if (e.code === 'F2') { e.preventDefault(); toggleTune(); return; }
+  if (e.code === 'Escape' && !ui.tune.hidden) { e.preventDefault(); toggleTune(); return; }
+  if (e.code === 'KeyM' && !e.repeat) { e.preventDefault(); setMuted(!audio.muted); return; }
+  if (e.code === 'KeyP' && !e.repeat && mode === 'play') { e.preventDefault(); setPaused(!paused); return; }
+  if (e.target instanceof Element && e.target.closest('button, a, [role="button"]') && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) return;
   if (e.target instanceof HTMLInputElement) return;
   if (GAME_KEYS.has(e.code)) e.preventDefault();
-  if (e.code === 'F2') { toggleTune(); return; }
-  if (e.code === 'KeyM' && !e.repeat) { setMuted(!audio.muted); return; }
   const first = !held.has(e.code);
   if (!e.code.startsWith('F')) setInputMode('key');
   held.add(e.code);
@@ -360,29 +373,50 @@ ui.appLink.hidden = inApp || framed || location.pathname.includes('/api/games/')
 function setMuted(m) {
   audio.setMuted(m);
   ui.mute.classList.toggle('off', m);
-  ui.mute.textContent = m ? '×' : '♪';
+  ui.mute.setAttribute('aria-label', m ? 'Unmute sound' : 'Mute sound');
+  ui.mute.title = m ? 'Unmute (M)' : 'Mute (M)';
   store.set('muted', m);
 }
 function setPaused(p) {
+  if (p === paused) return;
   paused = p;
+  needsDraw = true;
   ui.paused.hidden = !p;
-  if (p) audio.charge(null);
+  if (p) {
+    clearKeys();
+    world.plunger.held = false;
+    world.plunger.charge = 0;
+    latch.plunger = false;
+    actionHeld.left = actionHeld.right = actionHeld.plunger = false;
+    plungerReleaseAt = -1;
+    audio.charge(null);
+    ui.paused.focus?.({ preventScroll: true });
+    if (ui.liveStatus) ui.liveStatus.textContent = 'Paused. Tap the screen or press P to continue.';
+  } else {
+    if (ui.paused.contains(document.activeElement)) document.activeElement.blur();
+    if (ui.liveStatus) ui.liveStatus.textContent = 'Game resumed';
+  }
 }
 function showScreen(name) {
   mode = name;
+  needsDraw = true;
   ui.title.hidden = name !== 'title';
   ui.howto.hidden = name !== 'howto';
   ui.result.hidden = name !== 'result';
   ui.paused.hidden = true;
   document.body.classList.toggle('playing', name === 'play');
   paused = false;
-  if (name === 'howto') { store.set('seenHowto', true); ui.howtoBtn.classList.remove('fresh'); }
+  if (name === 'howto') {
+    store.set('seenHowto', true); ui.howtoBtn.classList.remove('fresh');
+    ui.howto.focus?.({ preventScroll: true });
+  }
   if (name === 'title') {
     ui.titleBest.textContent = best ? `Best salvage: ${fmt(best)}` : 'No salvage logged yet';
     ui.howtoBtn.classList.toggle('fresh', !store.get('seenHowto', false));
     renderBadges(ui.titleBadges, null);
     ui.start.focus?.({ preventScroll: true });
   }
+  if (name === 'play' && document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
 // ---------- game flow ----------
@@ -449,6 +483,7 @@ function onPhysicsEvent(ev) {
 
 function drainOut() {
   const out = game.out;
+  needsDraw = true;
   for (let i = 0; i < out.length; i++) {
     const o = out[i];
     switch (o.type) {
@@ -570,7 +605,7 @@ function showResult() {
 const DT = 1 / 60;
 let frameCount = 0;
 function step() {
-  time += DT;
+  if (!paused) time += DT;
   frameCount++;
   pollPad();
   if (mode === 'play' && !paused) {
@@ -579,7 +614,7 @@ function step() {
       left: isDown('left') || latch.left || actionHeld.left || pad.left || fingerHeld('left'),
       right: isDown('right') || latch.right || actionHeld.right || pad.right || fingerHeld('right'),
       plunger: isDown('plunger') || latch.plunger || actionHeld.plunger || pad.plunger || fingerHeld('plunger'),
-      nudge: game.phase === 'live' ? (nudgeQueue.shift() ?? null) : (nudgeQueue.length = 0, null),
+      nudge: game.phase === 'live' && !game.tilt.tilted ? (nudgeQueue.shift() ?? null) : (nudgeQueue.length = 0, null),
     };
     latch.left = latch.right = latch.plunger = false;
     stepWorld(world, input);
@@ -604,7 +639,7 @@ function step() {
 const attractLights = {};
 function lightsView() {
   if (mode === 'title' || mode === 'howto' || mode === 'loading') {
-    const n = TABLE.lights.length, k = Math.floor(time * 9);
+    const n = TABLE.lights.length, k = motionReduced ? 0 : Math.floor(time * 9);
     TABLE.lights.forEach((l, i) => { attractLights[l.id] = (i + k) % 6 === 0 || (n - i + k) % 9 === 0 ? 'on' : 'off'; });
     return attractLights;
   }
@@ -636,8 +671,8 @@ function draw() {
   if (!baked) return;
   const tiltCfg = CONFIG.rules.tilt;
   drawStrip(g, {
-    tiltMeter: (game.tilt?.meter || 0) / tiltCfg.tiltAt, warn: (game.tilt?.meter || 0) >= tiltCfg.warnAt, tilted: !!game.tilt?.tilted,
-    time, pixelScale, depth: world.ball && world.ball.mode !== 'none' ? Math.max(0, Math.min(1, world.ball.y / TABLE.h)) : 0,
+    tiltMeter: (game.tilt?.meter || 0) / tiltCfg.tiltAt, warn: (game.tilt?.meter || 0) >= tiltWarnAt(tiltCfg), tilted: !!game.tilt?.tilted,
+    time, pixelScale, reducedMotion: motionReduced, depth: world.ball && world.ball.mode !== 'none' ? Math.max(0, Math.min(1, world.ball.y / TABLE.h)) : 0,
   });
   // table, with presentation shake
   const sh = fx.shake;
@@ -673,7 +708,8 @@ function frame(now) {
   let n = 0;
   while (acc >= 1000 / 60 && n < 5) { step(); acc -= 1000 / 60; n++; }
   if (n === 5) acc = 0;
-  draw();
+  // The lights go on behind the title and the result; a paused table and the rules sheet stand still.
+  if (needsDraw || !(paused || mode === 'howto')) { needsDraw = false; draw(); }
   fpsFrames++;
   if (now - fpsT > 500) { fps = Math.round(fpsFrames * 1000 / (now - fpsT)); fpsFrames = 0; fpsT = now; }
   requestAnimationFrame(frame);
@@ -711,6 +747,7 @@ function buildTune() {
     out.textContent = (+input.value).toString();
     input.addEventListener('input', () => {
       applyOverrides(CONFIG, { [path]: +input.value });
+      needsDraw = true;
       out.textContent = input.value;
       if (+input.value === getPath(DEFAULTS, path)) delete tuneOverrides[path]; else tuneOverrides[path] = +input.value;
       store.set('tune', tuneOverrides);
@@ -721,7 +758,7 @@ function buildTune() {
   }
 }
 function toggleTune() {
-  if (ui.tune.hidden) { buildTune(); ui.tune.hidden = false; } else { ui.tune.hidden = true; canvas.focus?.(); }
+  if (ui.tune.hidden) { buildTune(); ui.tune.hidden = false; } else { if (ui.tune.contains(document.activeElement)) document.activeElement.blur(); ui.tune.hidden = true; }
 }
 ui.tuneCopy.addEventListener('click', async () => {
   const all = Object.fromEntries(LEVERS.map(([p]) => [p, getPath(CONFIG, p)]));
@@ -730,7 +767,7 @@ ui.tuneCopy.addEventListener('click', async () => {
 });
 ui.tuneReset.addEventListener('click', () => {
   applyOverrides(CONFIG, Object.fromEntries(LEVERS.map(([p]) => [p, getPath(DEFAULTS, p)])));
-  tuneOverrides = {}; store.del('tune'); buildTune(); ui.tuneStatus.textContent = 'defaults restored';
+  tuneOverrides = {}; store.del('tune'); buildTune(); needsDraw = true; ui.tuneStatus.textContent = 'defaults restored';
 });
 
 // ---------- test hook ----------

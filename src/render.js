@@ -1166,14 +1166,14 @@ export function createRenderer(table) {
       const st = states[L.id] || 'off';
       let on = 0;
       if (st === 'on') on = 1;
-      else if (st === 'blink') on = ((t * 2.5) % 1) < 0.5 ? 1 : 0;
-      else if (st === 'fast') on = ((t * 8) % 1) < 0.5 ? 1 : 0;
-      if (chase > 0) {
+      else if (st === 'blink') on = v.reducedMotion ? 0.65 : ((t * 2.5) % 1) < 0.5 ? 1 : 0;
+      else if (st === 'fast') on = v.reducedMotion ? 1 : ((t * 8) % 1) < 0.5 ? 1 : 0;
+      if (chase > 0 && !v.reducedMotion) {
         const ph = (((t * 5 - i * 0.32) % 3) + 3) % 3;
         if (ph < 0.9) on = Math.max(on, chase);
       }
       on *= dim;
-      if (on > 0.002) drawLampOn(g, L, on, st === 'blink' || st === 'fast');
+      if (on > 0.002) drawLampOn(g, L, on, !v.reducedMotion && (st === 'blink' || st === 'fast'));
     }
 
     const labels = v.labels || {};
@@ -1238,8 +1238,8 @@ export function createRenderer(table) {
       let lit = 0;
       const st = states[bp.id];
       if (st === 'on') lit = 1;
-      else if (st === 'blink') lit = ((t * 2.5) % 1) < 0.5 ? 1 : 0;
-      else if (st === 'fast') lit = ((t * 8) % 1) < 0.5 ? 1 : 0;
+      else if (st === 'blink') lit = v.reducedMotion ? 0.65 : ((t * 2.5) % 1) < 0.5 ? 1 : 0;
+      else if (st === 'fast') lit = v.reducedMotion ? 1 : ((t * 8) % 1) < 0.5 ? 1 : 0;
       if (v.tilted) lit *= 0.14;
       const f = Math.max(clamp((flash[bp.id] || 0) / 0.12, 0, 1), lit * 0.85);
       const hit = clamp((flash[bp.id] || 0) / 0.12, 0, 1);
