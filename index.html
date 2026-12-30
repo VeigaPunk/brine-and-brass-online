@@ -39,9 +39,9 @@
     </div>
     <a id="app-link" class="app-link" href="app/" hidden>Android app</a>
   </section>
-  <section id="howto" class="screen" hidden>
+  <section id="howto" class="screen" role="dialog" aria-modal="true" aria-labelledby="howto-title" tabindex="-1" hidden>
     <div class="plate wide">
-      <h2>How to Play</h2>
+      <h2 id="howto-title">How to Play</h2>
       <div class="cols">
         <div>
           <h3>Controls</h3>
@@ -51,7 +51,7 @@
             <tr><td>Right side of the screen</td><td>Right flipper and the upper flipper</td></tr>
             <tr><td>Right side, hold</td><td>Pull the plunger while the ball waits on it, let go to launch</td></tr>
             <tr><td><kbd>◀</kbd> <kbd>▲</kbd> <kbd>▶</kbd> top bar</td><td>Nudge left, up, right</td></tr>
-            <tr><td><kbd>❚❚</kbd> top bar · <kbd>♪</kbd> corner</td><td>Pause, mute</td></tr>
+            <tr><td><kbd>❚❚</kbd> top bar · speaker corner</td><td>Pause, mute</td></tr>
             <tr><td colspan="2">Rest a thumb on each side to hold both flippers up. A finger on a flipper or on the plunger works it too.</td></tr>
             </tbody>
             <tbody class="only-keys">
@@ -79,7 +79,7 @@
       <div class="buttons"><button id="howto-back">Back</button></div>
     </div>
   </section>
-  <section id="result" class="screen" hidden>
+  <section id="result" class="screen" role="dialog" aria-modal="true" aria-labelledby="result-rank" tabindex="-1" hidden>
     <div class="plate">
       <p class="kicker" id="result-kicker">Last ball drained</p>
       <h2 id="result-rank">Deckhand</h2>
@@ -94,15 +94,16 @@
       </div>
     </div>
   </section>
-  <section id="paused" class="screen" hidden>
-    <div class="plate"><h2>Paused</h2><p class="best"><span class="only-keys">Press P or click to continue</span><span class="only-touch">Tap anywhere to continue</span></p></div>
+  <section id="paused" class="screen" role="dialog" aria-modal="true" aria-labelledby="paused-title" tabindex="-1" hidden>
+    <div class="plate"><h2 id="paused-title">Paused</h2><p class="best"><span class="only-keys">Press P or click to continue</span><span class="only-touch">Tap anywhere to continue</span></p></div>
   </section>
 </div>
+<p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
 <aside id="tune" hidden>
   <header><b>Tuning</b><span>F2 to close · values saved in this browser</span></header>
   <div id="tune-rows"></div>
   <footer><button id="tune-copy">Copy values</button><button id="tune-reset" class="ghost">Reset all</button><span id="tune-status"></span></footer>
 </aside>
-<button id="mute" aria-label="Mute sound" title="Mute (M)">♪</button>
+<button id="mute" aria-label="Mute sound" title="Mute (M)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="slash" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <script type="module" src="./client.js"></script>
 </body></html>

@@ -424,12 +424,29 @@ function checkDropBankResets() {
   };
 }
 
+// A low tuned tilt threshold still warns before it tilts.
+function checkLowThresholdWarnsFirst() {
+  const tilt = { perNudge: 1, decayPerSec: 0.45, warnAt: 2, tiltAt: 1.5 };
+  const { game } = newGame({ tilt });
+  launch(game);
+  clearOut(game);
+
+  handleEvent(game, ev('nudge', { dir: 'up' }));
+  const warnedFirst = !!find(game, 'tiltWarn') && !game.tilt.tilted;
+  clearOut(game);
+  tick(game, 0.5);
+  handleEvent(game, ev('nudge', { dir: 'up' }));
+  const tiltedSecond = game.tilt.tilted && !!find(game, 'tilt');
+  return { pass: warnedFirst && tiltedSecond, detail: `warnedFirst=${warnedFirst} tiltedSecond=${tiltedSecond}` };
+}
+
 const CHECKS = [
   ['diveCompletesAndPromotes', checkDiveCompletesAndPromotes],
   ['rankRaisesScores', checkRankRaisesScores],
   ['laneChangeSelectsDive', checkLaneChangeSelectsDive],
   ['diveTimerFails', checkDiveTimerFails],
   ['tiltDisablesFlippers', checkTiltDisablesFlippers],
+  ['lowThresholdWarnsFirst', checkLowThresholdWarnsFirst],
   ['ballSaveReturnsBall', checkBallSaveReturnsBall],
   ['threeBallsEndGame', checkThreeBallsEndGame],
   ['harbourMasterReachable', checkHarbourMasterReachable],
